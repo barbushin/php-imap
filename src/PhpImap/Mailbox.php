@@ -1861,7 +1861,13 @@ class Mailbox
             - \strlen($fileExtension);
 
         if (\strlen($fileName) > $maxFileNameLength) {
-            $fileName = \substr($fileName, 0, \max(1, $maxFileNameLength));
+            $limit = \max(1, $maxFileNameLength);
+            $fileName = \mb_check_encoding($fileName, 'UTF-8')
+                ? \mb_strcut($fileName, 0, $limit, 'UTF-8')
+                : \substr($fileName, 0, $limit);
+            if ('' === $fileName) {
+                $fileName = '_';
+            }
         }
 
         return $fileName.$suffix.$fileExtension;
